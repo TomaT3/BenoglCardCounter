@@ -1,0 +1,188 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      Binokel Karten Zähler
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="showHelp()">
+        <ion-icon name="help-circle"></ion-icon>
+      </ion-button>
+      <ion-button (click)="showStatistics()">
+        <ion-icon name="stats-chart"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Binokel Karten Zähler</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Spiel-Status -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Aktuelles Spiel</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="game-info">
+        <div class="points-display">
+          <h2>{{ currentPoints }} Punkte</h2>
+          <p>{{ detectedCards }} Karten erkannt</p>
+        </div>
+        <div class="game-controls">
+          <ion-button 
+            *ngIf="!isGameActive" 
+            (click)="startNewGame()" 
+            color="success" 
+            fill="solid">
+            <ion-icon name="play" slot="start"></ion-icon>
+            Neues Spiel
+          </ion-button>
+          <ion-button 
+            *ngIf="isGameActive" 
+            (click)="endGame()" 
+            color="danger" 
+            fill="outline">
+            <ion-icon name="stop" slot="start"></ion-icon>
+            Spiel beenden
+          </ion-button>
+          <ion-button 
+            *ngIf="isGameActive && detectedCards > 0" 
+            (click)="undoLastCard()" 
+            color="warning" 
+            fill="outline">
+            <ion-icon name="arrow-undo" slot="start"></ion-icon>
+            Rückgängig
+          </ion-button>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Kamera-Bereich -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Karte scannen</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- Live-Kamera (Browser) -->
+      <div *ngIf="!platform.is('hybrid')" class="camera-container">
+        <video 
+          #videoElement 
+          autoplay 
+          playsinline 
+          [style.display]="showLiveCamera ? 'block' : 'none'"
+          class="camera-preview">
+        </video>
+        <div *ngIf="!showLiveCamera" class="camera-placeholder">
+          <ion-icon name="camera" size="large"></ion-icon>
+          <p>Kamera bereit</p>
+        </div>
+      </div>
+
+      <!-- Erkanntes Bild -->
+      <div *ngIf="lastCapturedImage" class="captured-image">
+        <img [src]="lastCapturedImage" alt="Letzte Aufnahme" />
+        <div *ngIf="lastDetectionResult" class="detection-result">
+          <div *ngIf="lastDetectionResult.card" class="detected-card">
+            <h3>{{ lastDetectionResult.card.value }}</h3>
+            <p>{{ lastDetectionResult.card.points }} Punkte</p>
+            <p class="confidence">Sicherheit: {{ (lastDetectionResult.card.confidence * 100).toFixed(0) }}%</p>
+          </div>
+          <div *ngIf="!lastDetectionResult.card" class="no-detection">
+            <p>Keine Karte erkannt</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kamera-Status Info -->
+      <div *ngIf="!showLiveCamera && !lastCapturedImage" class="camera-info">
+        <ion-icon name="information-circle" color="primary"></ion-icon>
+        <p><strong>Tipp:</strong> Falls die Live-Kamera nicht funktioniert, nutze einfach die Galerie-Funktion!</p>
+      </div>
+
+      <!-- Kamera-Buttons -->
+      <div class="camera-buttons">
+        <ion-button 
+          *ngIf="!platform.is('hybrid')" 
+          (click)="toggleLiveCamera()" 
+          [color]="showLiveCamera ? 'danger' : 'primary'"
+          fill="outline">
+          <ion-icon [name]="showLiveCamera ? 'videocam-off' : 'videocam'" slot="start"></ion-icon>
+          {{ showLiveCamera ? 'Kamera stoppen' : 'Live-Kamera' }}
+        </ion-button>
+
+        <ion-button 
+          (click)="selectFromGallery()" 
+          [disabled]="!isGameActive"
+          color="success" 
+          fill="solid">
+          <ion-icon name="images" slot="start"></ion-icon>
+          Galerie (Empfohlen)
+        </ion-button>
+
+        <ion-button 
+          (click)="captureImage()" 
+          [disabled]="!isGameActive"
+          color="primary" 
+          fill="outline">
+          <ion-icon name="camera" slot="start"></ion-icon>
+          Foto aufnehmen
+        </ion-button>
+      </div>
+
+      <!-- Verarbeitungshinweis -->
+      <div *ngIf="isProcessing" class="processing">
+        <ion-spinner></ion-spinner>
+        <p>Karte wird analysiert...</p>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Erkannte Karten in aktueller Session -->
+  <ion-card *ngIf="currentSessionCards.length > 0">
+    <ion-card-header>
+      <ion-card-title>Erkannte Karten ({{ currentSessionCards.length }})</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="cards-grid">
+        <div 
+          *ngFor="let card of currentSessionCards; let i = index" 
+          class="card-item"
+          [class.latest]="i === currentSessionCards.length - 1">
+          <div class="card-info">
+            <strong>{{ card.value }}</strong>
+            <span class="points">{{ card.points }}p</span>
+          </div>
+          <div class="card-meta">
+            <small>{{ formatTime(card.timestamp) }}</small>
+            <span class="confidence">{{ (card.confidence * 100).toFixed(0) }}%</span>
+          </div>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Binokel-Referenz -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        Binokel Kartenwerte
+        <ion-button fill="clear" size="small" (click)="showReference = !showReference">
+          <ion-icon [name]="showReference ? 'chevron-up' : 'chevron-down'"></ion-icon>
+        </ion-button>
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content *ngIf="showReference">
+      <div class="reference-grid">
+        <div *ngFor="let card of binokelCards" class="reference-card">
+          <strong>{{ card.value }}</strong>
+          <span>{{ card.points }} Punkte</span>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

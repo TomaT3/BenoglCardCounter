@@ -1,0 +1,7 @@
+{
+  "name": "BinokelCardCounter",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

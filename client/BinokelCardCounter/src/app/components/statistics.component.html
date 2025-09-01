@@ -1,0 +1,116 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Statistiken</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Übersichtsstatistiken -->
+  <ion-card *ngIf="statistics">
+    <ion-card-header>
+      <ion-card-title>Übersicht</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="stats-overview">
+        <div class="stat-item">
+          <h3>{{ statistics.totalGames }}</h3>
+          <p>Spiele gespielt</p>
+        </div>
+        <div class="stat-item">
+          <h3>{{ statistics.totalCards }}</h3>
+          <p>Karten erkannt</p>
+        </div>
+        <div class="stat-item">
+          <h3>{{ statistics.totalPoints }}</h3>
+          <p>Gesamtpunkte</p>
+        </div>
+        <div class="stat-item">
+          <h3>{{ statistics.averagePointsPerGame.toFixed(1) }}</h3>
+          <p>Ø Punkte/Spiel</p>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Kartenhäufigkeit -->
+  <ion-card *ngIf="statistics && getCardFrequencyEntries().length > 0">
+    <ion-card-header>
+      <ion-card-title>Kartenhäufigkeit</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item *ngFor="let entry of getCardFrequencyEntries()">
+          <ion-label>
+            <h3>{{ entry[0] }}</h3>
+            <p>{{ entry[1] }}x erkannt</p>
+          </ion-label>
+          <ion-badge color="primary" slot="end">
+            {{ ((entry[1] / statistics!.totalCards) * 100).toFixed(1) }}%
+          </ion-badge>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Spielhistorie -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Spielhistorie ({{ gameHistory.length }})</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list *ngIf="gameHistory.length > 0">
+        <ion-item *ngFor="let game of gameHistory">
+          <ion-icon name="calendar" slot="start"></ion-icon>
+          <ion-label>
+            <h3>{{ game.totalPoints }} Punkte</h3>
+            <p>{{ formatDate(game.startTime) }}</p>
+            <p>{{ game.cards.length }} Karten · {{ formatDuration(game.startTime, game.endTime) }}</p>
+          </ion-label>
+          <ion-badge 
+            [color]="game.isActive ? 'success' : 'medium'" 
+            slot="end">
+            {{ game.isActive ? 'Aktiv' : 'Beendet' }}
+          </ion-badge>
+        </ion-item>
+      </ion-list>
+      <div *ngIf="gameHistory.length === 0" class="empty-state">
+        <ion-icon name="calendar" size="large"></ion-icon>
+        <p>Noch keine Spiele gespielt</p>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Aktionen -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Aktionen</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="action-buttons">
+        <ion-button 
+          (click)="exportData()" 
+          expand="block" 
+          fill="outline"
+          color="primary">
+          <ion-icon name="download" slot="start"></ion-icon>
+          Daten exportieren
+        </ion-button>
+        
+        <ion-button 
+          (click)="clearAllData()" 
+          expand="block" 
+          fill="outline"
+          color="danger"
+          [disabled]="gameHistory.length === 0">
+          <ion-icon name="trash" slot="start"></ion-icon>
+          Alle Daten löschen
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
