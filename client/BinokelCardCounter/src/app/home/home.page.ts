@@ -28,14 +28,17 @@ import {
   chevronUp,
   chevronDown,
   helpCircle,
-  informationCircle
+  informationCircle,
+  handLeft,
+  pencil
 } from 'ionicons/icons';
 
 import { CameraService } from '../services/camera.service';
-import { CardRecognitionService, BinokelCard, CardDetectionResult } from '../services/card-recognition.service';
+import { CardRecognitionSimpleService, BinokelCard, CardDetectionResult } from '../services/card-recognition-simple.service';
 import { GameService, GameSession } from '../services/game.service';
 import { StatisticsComponent } from '../components/statistics.component';
 import { HelpComponent } from '../components/help.component';
+import { CardSelectorComponent } from '../components/card-selector.component';
 
 @Component({
   selector: 'app-home',
@@ -80,7 +83,7 @@ export class HomePage implements OnInit, OnDestroy {
   constructor(
     public platform: Platform,
     private cameraService: CameraService,
-    private cardRecognitionService: CardRecognitionService,
+    private cardRecognitionService: CardRecognitionSimpleService,
     private gameService: GameService,
     private alertController: AlertController,
     private toastController: ToastController,
@@ -99,7 +102,9 @@ export class HomePage implements OnInit, OnDestroy {
       chevronUp,
       chevronDown,
       helpCircle,
-      informationCircle
+      informationCircle,
+      handLeft,
+      pencil
     });
   }
 
@@ -355,6 +360,47 @@ export class HomePage implements OnInit, OnDestroy {
       this.currentSessionCards = currentSession.cards;
       this.currentPoints = currentSession.totalPoints;
       this.detectedCards = currentSession.cards.filter(card => card.detected).length;
+    }
+  }
+
+  /**
+   * Öffnet die manuelle Kartenauswahl
+   */
+  async selectCardManually(): Promise<void> {
+    if (!this.lastCapturedImage) {
+      await this.showError('Bitte mache zuerst ein Foto');
+      return;
+    }
+
+    const modal = await this.modalController.create({
+      component: CardSelectorComponent,
+      componentProps: {
+        capturedImage: this.lastCapturedImage
+      }
+    });
+
+    await modal.present();
+    
+    const { data } = await modal.onWillDismiss();
+    
+    if (data) {
+      // Manuelle Auswahl zur aktuellen Session hinzufügen
+      const success = this.gameService.addCardToCurrentGame(data);
+      
+      if (success) {
+        this.updateGameState();
+        
+        const toast = await this.toastController.create({
+          message: `${data.value} manuell hinzugefügt! +${data.points} Punkte`,
+          duration: 2000,
+          color: 'success'
+        });
+        await toast.present();
+        
+        // Lösche das verarbeitete Bild
+        this.lastCapturedImage = null;
+        this.lastDetectionResult = null;
+      }
     }
   }
 

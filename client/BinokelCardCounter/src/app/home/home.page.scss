@@ -103,6 +103,11 @@
           color: var(--ion-color-medium);
         }
       }
+
+      .card-actions {
+        margin-top: 0.5rem;
+        text-align: center;
+      }
     }
 
     .no-detection {

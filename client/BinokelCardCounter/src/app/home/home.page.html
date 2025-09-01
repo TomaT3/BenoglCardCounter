@@ -91,9 +91,27 @@
             <h3>{{ lastDetectionResult.card.value }}</h3>
             <p>{{ lastDetectionResult.card.points }} Punkte</p>
             <p class="confidence">Sicherheit: {{ (lastDetectionResult.card.confidence * 100).toFixed(0) }}%</p>
+            <div class="card-actions" *ngIf="lastDetectionResult.card.confidence < 0.7">
+              <ion-button 
+                size="small" 
+                fill="outline" 
+                color="warning" 
+                (click)="selectCardManually()">
+                <ion-icon name="pencil" slot="start"></ion-icon>
+                Korrigieren
+              </ion-button>
+            </div>
           </div>
           <div *ngIf="!lastDetectionResult.card" class="no-detection">
             <p>Keine Karte erkannt</p>
+            <ion-button 
+              size="small" 
+              fill="outline" 
+              color="primary" 
+              (click)="selectCardManually()">
+              <ion-icon name="hand-left" slot="start"></ion-icon>
+              Manuell auswählen
+            </ion-button>
           </div>
         </div>
       </div>
