@@ -1,0 +1,34 @@
+.camera-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2rem;
+}
+
+video {
+  width: 320px;
+  height: 240px;
+  background: #222;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+button {
+  padding: 0.5rem 1.5rem;
+  font-size: 1.1rem;
+  background: #4a90e2;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-bottom: 2rem;
+}
+
+.result-container {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.result-container h2 {
+  margin-bottom: 0.5rem;
+}
