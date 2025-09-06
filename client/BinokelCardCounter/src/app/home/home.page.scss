@@ -1,39 +1,32 @@
-// Game Info Styles
+// Game Info
 .game-info {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 1rem;
-
-  .points-display {
-    h2 {
-      margin: 0;
-      color: var(--ion-color-primary);
-      font-weight: bold;
-      font-size: 1.8rem;
-    }
-
-    p {
-      margin: 0.25rem 0 0 0;
-      color: var(--ion-color-medium);
-      font-size: 0.9rem;
-    }
-  }
-
-  .game-controls {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-
-    ion-button {
-      --border-radius: 8px;
-      font-size: 0.9rem;
-    }
-  }
 }
 
-// Camera Styles
+.points-display h2 {
+  margin: 0;
+  color: var(--ion-color-primary);
+  font-weight: bold;
+  font-size: 1.8rem;
+}
+
+.points-display p {
+  margin: 0.25rem 0 0 0;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.game-controls {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+// Camera
 .camera-container {
   position: relative;
   width: 100%;
@@ -42,84 +35,116 @@
   border-radius: 12px;
   overflow: hidden;
   margin-bottom: 1rem;
+}
 
-  .camera-preview {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+.camera-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-  .camera-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: var(--ion-color-medium);
+.camera-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--ion-color-medium);
+  text-align: center;
+  padding: 1rem;
+}
 
-    ion-icon {
-      margin-bottom: 0.5rem;
-    }
+.camera-placeholder ion-icon {
+  margin-bottom: 0.5rem;
+  color: var(--ion-color-success);
+}
 
-    p {
-      margin: 0;
-      font-size: 0.9rem;
-    }
-  }
+.camera-placeholder p:first-of-type {
+  font-weight: bold;
+  color: var(--ion-color-success);
+}
+
+// Auto Detection
+.auto-detection-status {
+  background: linear-gradient(135deg, var(--ion-color-success-tint), var(--ion-color-success-shade));
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  color: white;
+  text-align: center;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.status-text {
+  font-weight: bold;
+}
+
+.instruction {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.9;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
 }
 
 .captured-image {
   margin-bottom: 1rem;
+}
 
-  img {
-    width: 100%;
-    max-height: 200px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 2px solid var(--ion-color-light);
-  }
+.captured-image img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid var(--ion-color-light);
+}
 
-  .detection-result {
-    margin-top: 0.5rem;
-    padding: 0.75rem;
-    border-radius: 8px;
-    background: var(--ion-color-light);
+.detection-result {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--ion-color-light);
+}
 
-    .detected-card {
-      text-align: center;
+.detected-card {
+  text-align: center;
+}
 
-      h3 {
-        margin: 0 0 0.25rem 0;
-        color: var(--ion-color-success);
-        font-size: 1.2rem;
-      }
+.detected-card h3 {
+  margin: 0 0 0.25rem 0;
+  color: var(--ion-color-success);
+  font-size: 1.2rem;
+}
 
-      p {
-        margin: 0.25rem 0;
-        color: var(--ion-color-dark);
+.detected-card p {
+  margin: 0.25rem 0;
+  color: var(--ion-color-dark);
+}
 
-        &.confidence {
-          font-size: 0.8rem;
-          color: var(--ion-color-medium);
-        }
-      }
+.confidence {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
 
-      .card-actions {
-        margin-top: 0.5rem;
-        text-align: center;
-      }
-    }
+.no-detection {
+  text-align: center;
+  color: var(--ion-color-warning);
+}
 
-    .no-detection {
-      text-align: center;
-      color: var(--ion-color-warning);
-
-      p {
-        margin: 0;
-        font-style: italic;
-      }
-    }
-  }
+.no-detection p {
+  margin: 0;
+  font-style: italic;
 }
 
 .camera-buttons {
@@ -127,12 +152,23 @@
   gap: 0.5rem;
   flex-wrap: wrap;
   justify-content: center;
+}
 
-  ion-button {
-    --border-radius: 8px;
-    flex: 1;
-    min-width: 120px;
-  }
+.backup-options {
+  width: 100%;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ion-color-light);
+  text-align: center;
+}
+
+.backup-options p {
+  margin: 0 0 0.5rem 0;
+  color: var(--ion-color-medium);
+}
+
+.backup-options ion-button {
+  margin: 0 0.25rem;
 }
 
 .processing {
@@ -142,139 +178,93 @@
   gap: 0.5rem;
   padding: 1rem;
   color: var(--ion-color-primary);
-
-  p {
-    margin: 0;
-    font-size: 0.9rem;
-  }
 }
 
-// Cards Grid Styles
+// Cards Grid
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 0.75rem;
-
-  .card-item {
-    padding: 0.75rem;
-    border-radius: 8px;
-    background: var(--ion-color-light);
-    border: 2px solid transparent;
-    transition: all 0.2s ease;
-
-    &.latest {
-      border-color: var(--ion-color-success);
-      background: var(--ion-color-success-tint);
-    }
-
-    .card-info {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.25rem;
-
-      strong {
-        color: var(--ion-color-dark);
-        font-size: 1rem;
-      }
-
-      .points {
-        color: var(--ion-color-primary);
-        font-weight: bold;
-        font-size: 0.9rem;
-      }
-    }
-
-    .card-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-
-      small {
-        color: var(--ion-color-medium);
-        font-size: 0.75rem;
-      }
-
-      .confidence {
-        color: var(--ion-color-success);
-        font-size: 0.75rem;
-        font-weight: bold;
-      }
-    }
-  }
 }
 
-// Reference Grid Styles
+.card-item {
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--ion-color-light);
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+  animation: slideIn 0.3s ease-out;
+}
+
+.card-item.latest {
+  border-color: var(--ion-color-success);
+  background: var(--ion-color-success-tint);
+}
+
+.card-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.card-info strong {
+  color: var(--ion-color-dark);
+}
+
+.points {
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-meta small {
+  color: var(--ion-color-medium);
+  font-size: 0.75rem;
+}
+
+.card-meta .confidence {
+  color: var(--ion-color-success);
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+// Reference Grid
 .reference-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: 0.5rem;
-
-  .reference-card {
-    padding: 0.5rem;
-    border-radius: 6px;
-    background: var(--ion-color-light);
-    text-align: center;
-    border: 1px solid var(--ion-color-medium-tint);
-
-    strong {
-      display: block;
-      color: var(--ion-color-dark);
-      font-size: 0.9rem;
-      margin-bottom: 0.25rem;
-    }
-
-    span {
-      color: var(--ion-color-primary);
-      font-size: 0.8rem;
-      font-weight: bold;
-    }
-  }
 }
 
-// Responsive Design
-@media (max-width: 576px) {
-  .game-info {
-    flex-direction: column;
-    align-items: stretch;
-
-    .game-controls {
-      justify-content: center;
-    }
-  }
-
-  .camera-buttons {
-    flex-direction: column;
-
-    ion-button {
-      min-width: unset;
-    }
-  }
-
-  .cards-grid {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  }
+.reference-card {
+  padding: 0.5rem;
+  border-radius: 6px;
+  background: var(--ion-color-light);
+  text-align: center;
+  border: 1px solid var(--ion-color-medium-tint);
 }
 
-// Card animations
-.card-item {
-  animation: slideIn 0.3s ease-out;
+.reference-card strong {
+  display: block;
+  color: var(--ion-color-dark);
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+.reference-card span {
+  color: var(--ion-color-primary);
+  font-size: 0.8rem;
+  font-weight: bold;
 }
 
 @keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-// Processing animation
-.processing ion-spinner {
-  --color: var(--ion-color-primary);
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .camera-info {
@@ -285,14 +275,16 @@
   background: var(--ion-color-primary-tint);
   border-radius: 8px;
   margin-bottom: 1rem;
+}
 
-  ion-icon {
-    flex-shrink: 0;
-  }
+.camera-info p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ion-color-primary-shade);
+}
 
-  p {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--ion-color-primary-shade);
-  }
+@media (max-width: 576px) {
+  .game-info { flex-direction: column; align-items: stretch; }
+  .camera-buttons { flex-direction: column; }
+  .cards-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
 }

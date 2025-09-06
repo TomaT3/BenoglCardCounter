@@ -29,8 +29,12 @@
     "@capacitor/keyboard": "7.0.2",
     "@capacitor/status-bar": "7.0.2",
     "@ionic/angular": "^8.0.0",
+    "@tensorflow/tfjs": "^3.21.0",
+    "buffer": "^6.0.3",
     "ionicons": "^7.0.0",
+    "opencv.js": "^1.2.1",
     "rxjs": "~7.8.0",
+    "tesseract.js": "^4.1.4",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },

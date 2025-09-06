@@ -10,6 +10,7 @@ export interface BinokelCard {
 export interface CardDetectionResult {
   card: BinokelCard | null;
   processedImageData?: string;
+  analysisHint?: string;
 }
 
 @Injectable({
@@ -47,28 +48,27 @@ export class CardRecognitionSimpleService {
           console.log('🎯 Starte vereinfachte Bilderkennung...');
           
           try {
-            // Versuche zuerst OCR-basierte Texterkennung
-            console.log('🔤 Starte OCR-Versuch...');
-            const recognizedText = this.recognizeTextInCorners(canvas);
+            // Deaktiviere OCR temporär - zu unzuverlässig
+            console.log('🔤 OCR temporär deaktiviert - verwende Bildanalyse...');
+            const recognizedText = null; // this.recognizeTextInCorners(canvas);
             let detectedCard = null;
             
             if (recognizedText) {
               detectedCard = this.mapTextToCard(recognizedText);
               console.log(`📝 OCR-Ergebnis: ${recognizedText} -> ${detectedCard?.value || 'unbekannt'}`);
             } else {
-              console.log('❌ OCR hat keinen Text erkannt');
+              console.log('❌ OCR deaktiviert - nutze manuelle Auswahl');
             }
             
-            // Falls OCR fehlschlägt, verwende Bildanalase als Fallback
-            if (!detectedCard) {
-              console.log('⚠️ OCR fehlgeschlagen, verwende Bildanalyse...');
-              const features = this.extractSimpleFeatures(canvas, ctx);
-              detectedCard = this.classifyBySimpleFeatures(features);
-            }
+            // Verwende Bildanalyse als Hauptmethode (für Statistiken)
+            const features = this.extractSimpleFeatures(canvas, ctx);
+            const analysisResult = this.classifyBySimpleFeatures(features);
             
+            // Gib beide Ergebnisse zurück aber priorisiere manuelle Auswahl
             resolve({
-              card: detectedCard,
-              processedImageData: canvas.toDataURL()
+              card: null, // Keine automatische Erkennung - forciere manuelle Auswahl
+              processedImageData: canvas.toDataURL(),
+              analysisHint: analysisResult?.value || 'unbekannt' // Nur als Hinweis
             });
             
           } catch (error) {

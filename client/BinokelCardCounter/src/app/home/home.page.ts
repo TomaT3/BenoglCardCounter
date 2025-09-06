@@ -1,4 +1,7 @@
-import { Component, OnDestroy, OnInit, ViewChild, ElementRef } from '@angular/core';
+  // ...existing code...
+  // Debug-URLs für Canvas-Anzeige
+  // (innerhalb der HomePage-Klasse einfügen)
+import { Component, OnDestroy, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Platform, AlertController, ToastController, ModalController } from '@ionic/angular';
 import { 
@@ -34,7 +37,8 @@ import {
 } from 'ionicons/icons';
 
 import { CameraService } from '../services/camera.service';
-import { CardRecognitionSimpleService, BinokelCard, CardDetectionResult } from '../services/card-recognition-simple.service';
+import { VisualCardRecognitionService, BinokelCard } from '../services/visual-card-recognition.service';
+import { AutomaticCardDetectorService, CardChangeEvent } from '../services/automatic-card-detector.service';
 import { GameService, GameSession } from '../services/game.service';
 import { StatisticsComponent } from '../components/statistics.component';
 import { HelpComponent } from '../components/help.component';
@@ -72,7 +76,7 @@ export class HomePage implements OnInit, OnDestroy {
   // Camera State
   showLiveCamera = false;
   lastCapturedImage: string | null = null;
-  lastDetectionResult: CardDetectionResult | null = null;
+  lastDetectionResult: { card?: BinokelCard, recognized: boolean } | null = null;
   isProcessing = false;
   cameraStream: MediaStream | null = null;
 
@@ -80,14 +84,20 @@ export class HomePage implements OnInit, OnDestroy {
   binokelCards: BinokelCard[] = [];
   showReference = false;
 
+  // Debug-URLs für Canvas-Anzeige
+  debugCardFrameUrl: string | null = null;
+  debugCardCropUrl: string | null = null;
+
   constructor(
     public platform: Platform,
-    private cameraService: CameraService,
-    private cardRecognitionService: CardRecognitionSimpleService,
-    private gameService: GameService,
     private alertController: AlertController,
     private toastController: ToastController,
-    private modalController: ModalController
+    private modalController: ModalController,
+    private cameraService: CameraService,
+    private cardRecognitionService: VisualCardRecognitionService,
+    private autoDetectorService: AutomaticCardDetectorService,
+    private gameService: GameService,
+    private cd: ChangeDetectorRef
   ) {
     // Icons registrieren
     addIcons({
@@ -109,12 +119,115 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.binokelCards = this.cardRecognitionService.getAllCards();
-    this.checkCurrentGame();
+    console.log('🎮 HomePage initialisiert');
+    this.updateGameState();
+    
+    // Abonniere automatische Kartenerkennung
+    this.autoDetectorService.cardChangeEvent$.subscribe(event => {
+      if (event) {
+        this.onCardChangeDetected(event);
+      }
+    });
   }
 
   ngOnDestroy() {
+    console.log('🧹 HomePage wird zerstört');
     this.stopLiveCamera();
+    this.autoDetectorService.stopAutoDetection();
+  }
+
+  /**
+   * Behandelt automatisch erkannte Kartenänderungen
+   */
+  private async onCardChangeDetected(event: CardChangeEvent): Promise<void> {
+    if (!this.isGameActive) {
+      console.log('⚠️ Kein aktives Spiel - Kartenerkennung ignoriert');
+      return;
+    }
+
+    if (event.hasCard) {
+      console.log('🃏 Neue Karte erkannt - starte Analyse...');
+      
+      // Warte kurz bis die Karte vollständig positioniert ist
+      setTimeout(async () => {
+        await this.processDetectedCard();
+      }, 1000);
+    } else {
+      console.log('📤 Karte entfernt');
+    }
+  }
+
+  /**
+   * Verarbeitet eine automatisch erkannte Karte
+   */
+  private async processDetectedCard(): Promise<void> {
+    try {
+      this.isProcessing = true;
+      
+      // Snapshot des aktuellen Frames
+      const imageData = this.autoDetectorService.captureCurrentFrame();
+      
+      if (!imageData) {
+        console.log('❌ Kein Bild verfügbar');
+        return;
+      }
+
+  this.lastCapturedImage = imageData;
+      
+  // Visuelle Kartenerkennung
+  const result = await this.cardRecognitionService.recognizeCard(imageData);
+  this.lastDetectionResult = result;
+  // Debug-URLs aus dem Service-Log holen
+  const debugLog = console.log as any;
+  // Suche die letzten DataURLs im Log (alternativ: Service anpassen für Rückgabe)
+  // Hier als Beispiel: window['lastCardFrameUrl'], window['lastCardCropUrl']
+  this.debugCardFrameUrl = (window as any).lastCardFrameUrl || null;
+  this.debugCardCropUrl = (window as any).lastCardCropUrl || null;
+  this.cd.detectChanges();
+
+      if (result.card && result.card.confidence > 0.5) {
+        // Karte zur aktuellen Session hinzufügen
+        const success = this.gameService.addCardToCurrentGame(result.card);
+        
+        if (success) {
+          this.updateGameState();
+          
+          const toast = await this.toastController.create({
+            message: `${result.card.value} erkannt! +${result.card.points} Punkte`,
+            duration: 2000,
+            color: 'success',
+            position: 'top'
+          });
+          await toast.present();
+          
+          // Kurzes visuelles Feedback
+          this.showCardRecognizedFeedback(result.card);
+        }
+      } else {
+        console.log('⚠️ Karte erkannt aber niedrige Konfidenz oder unbekannt');
+        
+        const toast = await this.toastController.create({
+          message: 'Karte nicht eindeutig erkannt. Bitte positioniere sie neu.',
+          duration: 2000,
+          color: 'warning',
+          position: 'top'
+        });
+        await toast.present();
+      }
+
+    } catch (error) {
+      console.error('Fehler bei der automatischen Kartenerkennung:', error);
+    } finally {
+      this.isProcessing = false;
+    }
+  }
+
+  /**
+   * Zeigt visuelles Feedback für erkannte Karte
+   */
+  private showCardRecognizedFeedback(card: BinokelCard): void {
+    // Hier könntest du eine Animation oder ein visuelles Highlight hinzufügen
+    console.log(`✨ Karte ${card.value} erkannt mit ${card.confidence} Konfidenz`);
   }
 
   /**
@@ -218,7 +331,7 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   /**
-   * Startet die Live-Kamera
+   * Startet die Live-Kamera mit automatischer Kartenerkennung
    */
   private async startLiveCamera(): Promise<void> {
     try {
@@ -232,6 +345,23 @@ export class HomePage implements OnInit, OnDestroy {
         this.cameraStream = await this.cameraService.startCameraStream(this.videoElement.nativeElement);
         if (this.cameraStream) {
           this.showLiveCamera = true;
+          
+          // Starte automatische Kartenerkennung
+          const autoDetectionStarted = await this.autoDetectorService.startAutoDetection(this.videoElement.nativeElement);
+          
+          if (autoDetectionStarted) {
+            console.log('✅ Automatische Kartenerkennung gestartet');
+            
+            const toast = await this.toastController.create({
+              message: '🎯 Automatische Kartenerkennung aktiv! Lege Karten in die Vorrichtung.',
+              duration: 3000,
+              color: 'success',
+              position: 'top'
+            });
+            await toast.present();
+          } else {
+            console.log('⚠️ Automatische Kartenerkennung konnte nicht gestartet werden');
+          }
         }
       }
     } catch (error: any) {
@@ -246,14 +376,19 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   /**
-   * Stoppt die Live-Kamera
+   * Stoppt die Live-Kamera und automatische Erkennung
    */
   private stopLiveCamera(): void {
+    // Stoppe automatische Kartenerkennung
+    this.autoDetectorService.stopAutoDetection();
+    
     if (this.cameraStream) {
       this.cameraService.stopCameraStream(this.cameraStream);
       this.cameraStream = null;
     }
     this.showLiveCamera = false;
+    
+    console.log('🛑 Live-Kamera und automatische Erkennung gestoppt');
   }
 
   /**
@@ -312,17 +447,22 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   /**
-   * Verarbeitet ein aufgenommenes Bild
+   * Verarbeitet ein aufgenommenes Bild (für manuelle Aufnahmen)
    */
   private async processImage(imageData: string): Promise<void> {
     try {
       this.lastCapturedImage = imageData;
       
-      // Kartenerkennung durchführen
+      // Visuelle Kartenerkennung
       const result = await this.cardRecognitionService.recognizeCard(imageData);
       this.lastDetectionResult = result;
 
-      if (result.card) {
+  // Debug-URLs aus dem Service holen
+  this.debugCardFrameUrl = (window as any).lastCardFrameUrl || null;
+  this.debugCardCropUrl = (window as any).lastCardCropUrl || null;
+  this.cd.detectChanges();
+
+      if (result.card && result.card.confidence > 0.4) {
         // Karte zur aktuellen Session hinzufügen
         const success = this.gameService.addCardToCurrentGame(result.card);
         
@@ -330,16 +470,16 @@ export class HomePage implements OnInit, OnDestroy {
           this.updateGameState();
           
           const toast = await this.toastController.create({
-            message: `${result.card.value} erkannt! +${result.card.points} Punkte`,
-            duration: 2000,
+            message: `${result.card.value} erkannt! +${result.card.points} Punkte (${(result.card.confidence * 100).toFixed(0)}% Konfidenz)`,
+            duration: 3000,
             color: 'success'
           });
           await toast.present();
         }
       } else {
         const toast = await this.toastController.create({
-          message: 'Keine Karte erkannt. Bitte versuche es erneut.',
-          duration: 2000,
+          message: `Karte nicht eindeutig erkannt. ${result.card ? 'Konfidenz: ' + (result.card.confidence * 100).toFixed(0) + '%' : ''}`,
+          duration: 3000,
           color: 'warning'
         });
         await toast.present();

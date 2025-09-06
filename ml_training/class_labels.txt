@@ -1,0 +1,5 @@
+0,ass
+1,koenig
+2,ober
+3,unter
+4,zehn

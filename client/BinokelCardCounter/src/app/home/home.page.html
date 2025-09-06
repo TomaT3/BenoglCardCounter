@@ -65,7 +65,7 @@
   <!-- Kamera-Bereich -->
   <ion-card>
     <ion-card-header>
-      <ion-card-title>Karte scannen</ion-card-title>
+      <ion-card-title>🎯 Automatische Kartenerkennung</ion-card-title>
     </ion-card-header>
     <ion-card-content>
       <!-- Live-Kamera (Browser) -->
@@ -78,40 +78,45 @@
           class="camera-preview">
         </video>
         <div *ngIf="!showLiveCamera" class="camera-placeholder">
-          <ion-icon name="camera" size="large"></ion-icon>
-          <p>Kamera bereit</p>
+          <ion-icon name="videocam" size="large"></ion-icon>
+          <p>Automatische Erkennung bereit</p>
+          <p><small>Karten werden automatisch erkannt wenn sie in die Vorrichtung gelegt werden</small></p>
+        </div>
+      </div>
+
+      <!-- Automatische Erkennung Status -->
+      <div *ngIf="showLiveCamera && isGameActive" class="auto-detection-status">
+        <div class="status-indicator">
+          <ion-icon name="videocam" color="success"></ion-icon>
+          <span class="status-text">🎯 Automatische Erkennung aktiv</span>
+        </div>
+        <p class="instruction">Lege eine Karte in die Vorrichtung - sie wird automatisch erkannt!</p>
+      </div>
+
+      <!-- Debug: Canvas mit Rahmen und Crop anzeigen -->
+      <div *ngIf="debugCardFrameUrl || debugCardCropUrl" class="debug-canvases">
+        <div *ngIf="debugCardFrameUrl">
+          <p>Original mit erkanntem Rahmen:</p>
+          <img [src]="debugCardFrameUrl" alt="Kartenrahmen" style="max-width:100%;border:2px solid red;" />
+        </div>
+        <div *ngIf="debugCardCropUrl">
+          <p>Extrahierte Karte:</p>
+          <img [src]="debugCardCropUrl" alt="Karten-Crop" style="max-width:100%;border:2px solid green;" />
         </div>
       </div>
 
       <!-- Erkanntes Bild -->
       <div *ngIf="lastCapturedImage" class="captured-image">
-        <img [src]="lastCapturedImage" alt="Letzte Aufnahme" />
+        <img [src]="lastCapturedImage" alt="Letzte automatische Erkennung" />
         <div *ngIf="lastDetectionResult" class="detection-result">
           <div *ngIf="lastDetectionResult.card" class="detected-card">
-            <h3>{{ lastDetectionResult.card.value }}</h3>
+            <h3>✅ {{ lastDetectionResult.card.value }}</h3>
             <p>{{ lastDetectionResult.card.points }} Punkte</p>
             <p class="confidence">Sicherheit: {{ (lastDetectionResult.card.confidence * 100).toFixed(0) }}%</p>
-            <div class="card-actions" *ngIf="lastDetectionResult.card.confidence < 0.7">
-              <ion-button 
-                size="small" 
-                fill="outline" 
-                color="warning" 
-                (click)="selectCardManually()">
-                <ion-icon name="pencil" slot="start"></ion-icon>
-                Korrigieren
-              </ion-button>
-            </div>
           </div>
           <div *ngIf="!lastDetectionResult.card" class="no-detection">
-            <p>Keine Karte erkannt</p>
-            <ion-button 
-              size="small" 
-              fill="outline" 
-              color="primary" 
-              (click)="selectCardManually()">
-              <ion-icon name="hand-left" slot="start"></ion-icon>
-              Manuell auswählen
-            </ion-button>
+            <p>❌ Keine Karte automatisch erkannt</p>
+            <p><small>Karte neu positionieren oder bessere Beleuchtung versuchen</small></p>
           </div>
         </div>
       </div>
@@ -119,7 +124,8 @@
       <!-- Kamera-Status Info -->
       <div *ngIf="!showLiveCamera && !lastCapturedImage" class="camera-info">
         <ion-icon name="information-circle" color="primary"></ion-icon>
-        <p><strong>Tipp:</strong> Falls die Live-Kamera nicht funktioniert, nutze einfach die Galerie-Funktion!</p>
+        <p><strong>Automatische Kartenerkennung:</strong></p>
+        <p>Starte die Live-Kamera für vollautomatische Erkennung. Karten werden automatisch erkannt wenn sie in die Vorrichtung gelegt werden.</p>
       </div>
 
       <!-- Kamera-Buttons -->
@@ -127,35 +133,40 @@
         <ion-button 
           *ngIf="!platform.is('hybrid')" 
           (click)="toggleLiveCamera()" 
-          [color]="showLiveCamera ? 'danger' : 'primary'"
-          fill="outline">
+          [color]="showLiveCamera ? 'danger' : 'success'"
+          [fill]="showLiveCamera ? 'outline' : 'solid'"
+          [disabled]="!isGameActive">
           <ion-icon [name]="showLiveCamera ? 'videocam-off' : 'videocam'" slot="start"></ion-icon>
-          {{ showLiveCamera ? 'Kamera stoppen' : 'Live-Kamera' }}
+          {{ showLiveCamera ? '🛑 Erkennung stoppen' : '🎯 Automatische Erkennung starten' }}
         </ion-button>
 
-        <ion-button 
-          (click)="selectFromGallery()" 
-          [disabled]="!isGameActive"
-          color="success" 
-          fill="solid">
-          <ion-icon name="images" slot="start"></ion-icon>
-          Galerie (Empfohlen)
-        </ion-button>
+        <!-- Backup-Optionen (weniger prominent) -->
+        <div class="backup-options" *ngIf="isGameActive">
+          <p><small>Backup-Optionen (falls Automatik nicht funktioniert):</small></p>
+          <ion-button 
+            (click)="selectFromGallery()" 
+            color="medium" 
+            fill="outline"
+            size="small">
+            <ion-icon name="images" slot="start"></ion-icon>
+            Galerie
+          </ion-button>
 
-        <ion-button 
-          (click)="captureImage()" 
-          [disabled]="!isGameActive"
-          color="primary" 
-          fill="outline">
-          <ion-icon name="camera" slot="start"></ion-icon>
-          Foto aufnehmen
-        </ion-button>
+          <ion-button 
+            (click)="captureImage()" 
+            color="medium" 
+            fill="outline"
+            size="small">
+            <ion-icon name="camera" slot="start"></ion-icon>
+            Einzelfoto
+          </ion-button>
+        </div>
       </div>
 
       <!-- Verarbeitungshinweis -->
       <div *ngIf="isProcessing" class="processing">
-        <ion-spinner></ion-spinner>
-        <p>Karte wird analysiert...</p>
+        <ion-spinner color="success"></ion-spinner>
+        <p>🎯 Automatische Kartenerkennung läuft...</p>
       </div>
     </ion-card-content>
   </ion-card>
